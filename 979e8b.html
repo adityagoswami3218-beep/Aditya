@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Screen</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Poppins:wght@100..900&family=Fira+Code:wght@300..700&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link id="theme-fonts" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
+    <style type="text/tailwindcss">
+      @import "tailwindcss";
+      @theme inline {
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-tertiary: var(--tertiary);
+        --color-tertiary-foreground: var(--tertiary-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-destructive: var(--destructive);
+        --color-destructive-foreground: var(--destructive-foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --font-family-sans: var(--font-sans);
+        --font-family-heading: var(--font-heading);
+        --font-family-mono: var(--font-mono);
+        /* Tailwind v4's font namespace is --font-*, NOT --font-family-*.
+         *
+         * Without this line the font-heading utility does not exist at all,
+         * so every h1–h6 the design prompt mandates (font-heading) silently
+         * inherited the body's font-sans. A user could set --font-heading a
+         * dozen times, watch the tool report success, and never see the
+         * typeface change — the "font applied but not reflected" report.
+         *
+         * font-sans and font-mono are Tailwind built-ins and already read
+         * :root, which is why only headings were broken. The fallback chain
+         * keeps themes that never set a heading font rendering the body face
+         * instead of nothing. */
+        --font-heading: var(--font-heading, var(--font-sans, ui-sans-serif, system-ui, sans-serif));
+      }
+
+      /* Every filled surface carries its own text colour.
+       *
+       * Without this, <div class="bg-accent"> inherits --foreground from
+       * <html> — a colour chosen to contrast the PAGE, not the accent fill. On
+       * a dark theme with a bright accent that renders near-white text on
+       * near-white (or near-black on near-black): the invisible text users
+       * report. Pairing each fill with its own foreground makes the readable
+       * result the default instead of something the model has to remember.
+       *
+       * These sit in @layer base deliberately. Any explicit text-* utility is
+       * in @layer utilities and therefore still wins, so an intentional colour
+       * choice is never overridden. The neutral surfaces (background, muted)
+       * are left out: --foreground is already guaranteed readable on those, and
+       * forcing --muted-foreground would wash out headings in muted panels.
+       */
+      @layer base {
+        .bg-card { color: var(--card-foreground); }
+        .bg-popover { color: var(--popover-foreground, var(--card-foreground)); }
+        .bg-primary { color: var(--primary-foreground); }
+        .bg-secondary { color: var(--secondary-foreground); }
+        .bg-accent { color: var(--accent-foreground, var(--foreground)); }
+        .bg-tertiary { color: var(--tertiary-foreground, var(--primary-foreground)); }
+        .bg-destructive { color: var(--destructive-foreground, var(--primary-foreground)); }
+      }
+      :root {
+        --background: #ffffff;
+        --foreground: #060097;
+        --primary: #ff000a;
+        --primary-foreground: #171616;
+        --secondary: #f0f0f9;
+        --secondary-foreground: #060097;
+        --tertiary: #b40000;
+        --muted: #f0f0f9;
+        --muted-foreground: #6864B6;
+        --accent: #b40000;
+        --destructive: #ef4444;
+        --card: #f8f9fa;
+        --card-foreground: #060097;
+        --border: #dadce0;
+        --input: #dadce0;
+        --ring: #ff000a;
+        --radius: 4px;
+        --font-sans: Roboto, sans-serif;
+        --font-heading: Plus Jakarta Sans, sans-serif;
+        --font-mono: JetBrains Mono, monospace;
+        --shadow-offset-x: 0;
+        --shadow-offset-y: 10;
+        --shadow-blur: 30;
+        --shadow-spread: -8;
+        --shadow-color: rgba(15, 23, 42, 0.12);
+        --accent-foreground: #98D5FF;
+        --tertiary-foreground: #98D5FF;
+        --destructive-foreground: #11006B;
+        --primary-text: #E70000;
+        --secondary-text: #73727A;
+        --tertiary-text: #B40000;
+        --accent-text: #B40000;
+        --destructive-text: #DA2D33;
+        }
+    </style>
+    <style>
+      .brand-gradient { background-image: linear-gradient(135deg, var(--primary), var(--accent)); }
+      .shadow-theme {
+        box-shadow:
+          calc(var(--shadow-offset-x, 0) * 1px) calc(var(--shadow-offset-y, 10) * 1px)
+          calc(var(--shadow-blur, 30) * 1px) calc(var(--shadow-spread, -8) * 1px)
+          var(--shadow-color, rgba(15, 23, 42, 0.12));
+      }
+
+      /* Brand colours used as TEXT resolve to a legibility-adjusted variant.
+       *
+       * --primary and friends are tuned to look right as FILLS; painted as text
+       * on the page they are routinely too light — a #16A34A "+8.4%" on a white
+       * card measures 3.3:1. The --*-text tokens are the same hue and chroma
+       * with lightness nudged just far enough to clear AA on the page and card
+       * surfaces, so fills keep the exact brand colour while text becomes
+       * readable.
+       *
+       * This block is intentionally UNLAYERED: unlayered declarations outrank
+       * every cascade layer, so these beat Tailwind's own text-* utilities. The
+       * var() fallbacks leave documents that predate the derived tokens
+       * rendering exactly as before.
+       */
+      .text-primary { color: var(--primary-text, var(--primary)); }
+      .text-secondary { color: var(--secondary-text, var(--secondary)); }
+      .text-tertiary { color: var(--tertiary-text, var(--tertiary)); }
+      .text-accent { color: var(--accent-text, var(--accent)); }
+      .text-destructive { color: var(--destructive-text, var(--destructive)); }
+    </style>
+  </head>
+  <body>
+<div class="min-h-screen w-full bg-background flex flex-col relative">
+<section class="h-42 bg-accent text-primary-foreground">
+  <div class="mx-auto grid h-full max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center">
+    <div class="flex items-center">
+      <a href="https://rkexpertstudy.com/" class="block">
+        <img width="396" height="132" src="https://rkexpertstudy.com/wp-content/uploads/2025/11/cropped-WhatsApp-Image-2025-11-05-at-12.30.25-PM-1-396x132.jpeg" class="h-[132px] w-[396px] object-contain" alt="RK EXPERT SYUDY" sizes="(max-width: 396px) 100vw, 396px">
+      </a>
+    </div>
+
+    <nav aria-label="Primary Site Navigation" class="flex items-center">
+      <ul class="flex items-center text-lg text-primary-foreground/75">
+        <li><a href="https://rkexpertstudy.com/category/class-12th/" class="block px-5 py-2">Class 12th</a></li>
+        <li><a href="https://rkexpertstudy.com/category/class-10th/" class="block px-5 py-2">Class 10th</a></li>
+        <li><a href="https://rkexpertstudy.com/category/latest-update/" class="block px-5 py-2">Latest Update</a></li>
+        <li><a href="https://rkexpertstudy.com/category/latest-update/" class="block px-5 py-2">Latest Update</a></li>
+        <li><a href="https://rkexpertstudy.com/category/live-test/" class="block px-5 py-2">Live Test</a></li>
+      </ul>
+    </nav>
+
+    <div class="flex items-center justify-end pr-1">
+      <form role="search" method="get" action="https://rkexpertstudy.com/" class="sr-only">
+        <label for="search-field">
+          <span>Search for:</span>
+          <input type="search" id="search-field" placeholder="Search..." name="s">
+          <button aria-label="Search Submit"><span>Search</span></button>
+        </label>
+      </form>
+      <a class="flex size-7 items-center justify-center" role="button" aria-label="Search button" href="#">
+        <span class="sr-only">Search</span>
+        <iconify-icon icon="lucide:search" class="text-xl"></iconify-icon>
+      </a>
+    </div>
+  </div>
+</section>
+<section class="flex h-[238px] w-full flex-col bg-card pb-[5px] text-foreground">
+  <div class="flex h-[50px] items-center border border-border bg-muted px-[21px]">
+    <span role="heading" aria-label="These are topics related to the article that might interest you" class="text-lg font-medium">Discover more</span>
+  </div>
+  <div class="flex h-[59px] items-center justify-between border-x border-b border-border px-[21px]" role="link" aria-label="Exam preparation materials">
+    <span class="text-lg">Exam preparation materials</span>
+    <span class="flex items-center justify-center text-muted-foreground">
+      <iconify-icon icon="lucide:chevron-right" width="23" height="23"></iconify-icon>
+    </span>
+  </div>
+  <div class="flex h-[59px] items-center justify-between border-x border-b border-border px-[21px]" role="link" aria-label="Practice question papers">
+    <span class="text-lg">Practice question papers</span>
+    <span class="flex items-center justify-center text-muted-foreground">
+      <iconify-icon icon="lucide:chevron-right" width="23" height="23"></iconify-icon>
+    </span>
+  </div>
+  <div class="flex h-[59px] items-center justify-between border-x border-b border-border px-[21px]" role="link" aria-label="Bihar Board resources">
+    <span class="text-lg">Bihar Board resources</span>
+    <span class="flex items-center justify-center text-muted-foreground">
+      <iconify-icon icon="lucide:chevron-right" width="23" height="23"></iconify-icon>
+    </span>
+  </div>
+  <div></div>
+</section>
+<section class="bg-background text-foreground p-0">
+  <h1 class="entry-title text-left text-3xl font-bold leading-[38px]">RK EXPERT STUDY</h1>
+</section>
+<section class="h-[90px] bg-background text-foreground">
+  <div class="mx-auto flex h-full w-full max-w-[1140px] items-center py-[10px]">
+    <div class="flex w-1/2 justify-center">
+      <a href="https://youtube.com/@rk_expert_study?si=fnBPDxJBGT7H-IkS" target="_blank" class="flex h-[50px] w-[50px] items-center justify-center rounded-[5px] bg-destructive text-primary-foreground" aria-label="Youtube">
+        <span class="sr-only text-foreground">Youtube</span>
+        <iconify-icon icon="fa6-brands:youtube" class="text-[24px]"></iconify-icon>
+      </a>
+    </div>
+    <div class="flex w-1/2 justify-center">
+      <a href="https://whatsapp.com/channel/0029VaKmXQE0G0XbfUyJBI1V" target="_blank" class="flex h-[50px] w-[50px] items-center justify-center rounded-[5px] bg-primary text-primary-foreground" aria-label="Whatsapp">
+        <span class="sr-only">Whatsapp</span>
+        <iconify-icon icon="fa6-brands:whatsapp" class="text-[27px]"></iconify-icon>
+      </a>
+    </div>
+  </div>
+</section>
+<section class="bg-background py-5 text-foreground">
+  <div class="mx-auto grid max-w-[1140px] grid-cols-4 gap-5 px-2.5">
+    <div class="flex h-11 items-center justify-center bg-primary">
+      <h2 class="text-3xl font-bold leading-none">
+        <a href="http://rkexpertstudy.com/category/latest-update/" class="text-primary-foreground underline">Latest Update</a>
+      </h2>
+    </div>
+    <div class="flex h-11 items-center justify-center bg-primary">
+      <h2 class="text-3xl font-bold leading-none">
+        <a href="http://rkexpertstudy.com/category/answer-key/" class="text-primary-foreground underline">Answer Key</a>
+      </h2>
+    </div>
+    <div class="flex h-11 items-center justify-center bg-primary">
+      <h2 class="text-3xl font-bold leading-none">
+        <a href="http://rkexpertstudy.com/category/exam-news/" class="text-primary-foreground underline">Exam News</a>
+      </h2>
+    </div>
+    <div class="flex h-11 items-center justify-center bg-primary">
+      <h2 class="text-3xl font-bold leading-none">
+        <a href="http://rkexpertstudy.com/category/latest-jobs/" class="text-primary-foreground underline">Latest Jobs</a>
+      </h2>
+    </div>
+  </div>
+</section>
+<section class="flex h-[102px] items-center gap-12 bg-background px-2.5 py-2.5 text-foreground">
+  <div class="flex h-[62px] flex-1 items-center justify-center bg-primary">
+    <h2 class="text-4xl font-bold leading-none">
+      <a href="http://rkexpertstudy.com/category/scholarship/" class="text-primary-foreground underline">SCHOLARSHIP</a>
+    </h2>
+  </div>
+  <div class="flex h-[62px] flex-1 items-center justify-center bg-primary">
+    <h2 class="text-4xl font-bold leading-none">
+      <a href="https://rkexpertstudy.com/category/live-test/" class="text-primary-foreground underline">LIVE TEST</a>
+    </h2>
+  </div>
+</section>
+<section class="bg-background py-2.5 text-foreground">
+  <div class="mx-auto grid w-full max-w-[1140px] grid-cols-4 gap-5 px-2.5">
+    <div class="flex flex-col">
+      <div class="border border-destructive">
+        <h2 class="bg-destructive px-2 py-0.5 text-center text-2xl font-bold leading-8 text-primary-foreground">Class 10th</h2>
+        <ul class="list-disc space-y-1.5 px-7 py-4 text-base font-semibold leading-8 marker:text-primary">
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/bihar-board-class-10th-12th-annual-exam-routine-2027-download/" target="_blank">Bihar Board Class 10th 12th Annual Exam Routine 2027 Download</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/26-november-class-10th-english-question-paper-sent-up-exam-2026/" target="_blank">26 November Class 10th English Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/26-november-class-10th-math-question-paper-sent-up-exam-2026/" target="_blank">26 November Class 10th Math Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/23-november-class-10th-sanskrit-question-paper-sent-up-exam-2026/" target="_blank">23 November Class 10th Sanskrit Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/25-november-class-10th-social-science-question-paper-sent-up-exam-2026/" target="_blank">25 November Class 10th Social Science Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/25-november-class-10th-science-question-paper-sent-up-exam-2026/" target="_blank">25 November Class 10th Science Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/23-november-class-10th-hindi-question-paper-sent-up-exam-2026/" target="_blank">23 November Class 10th Hindi Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/bihar-board-class-10th-12th-sent-up-exam-routine-2026-download/" target="_blank">Bihar Board Class 10th 12th Sent Up Exam Routine 2026 Download</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/class-10th-science-vvi-subjective-question-2027/" target="_blank">Class 10th Science Vvi Subjective Question 2027</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/23-september-class-10th-math-question-paper-half-yearly-exam-2026/" target="_blank">23 September Class 10th Math Question Paper Half Yearly Exam 2026</a></li>
+        </ul>
+        <div class="flex justify-end px-1 pb-1"><a class="rounded-sm bg-destructive px-6 py-2 text-sm text-foreground" href="http://rkexpertstudy.com/category/class-10th/">View more...</a></div>
+      </div>
+      <div class="mt-8 overflow-hidden rounded-sm border border-border text-base">
+        <div class="border-b border-border bg-muted px-5 py-2 font-medium">Discover more</div>
+        <div class="divide-y divide-border">
+          <div class="flex items-center justify-between px-5 py-4">Sanskrit language learning<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Learn a Language<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Social Science<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Learn Sociology<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Board Exam results<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Biology study aids<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Study Biology<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Biology<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col">
+      <div class="border border-destructive">
+        <h2 class="bg-primary px-2 py-0.5 text-center text-2xl font-bold leading-8 text-primary-foreground">Class 9th</h2>
+        <ul class="list-disc space-y-1.5 px-7 py-4 text-base font-semibold leading-8 marker:text-foreground">
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/19-december-class-9th-english-question-paper-quarterly-exam-2026/" target="_blank">19 December Class 9th English Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/19-december-class-9th-math-question-paper-quarterly-exam-2026/" target="_blank">19 December Class 9th Math Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/18-december-class-9th-social-science-question-paper-quarterly-exam-2026/" target="_blank">18 December Class 9th Social Science Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/18-december-class-9th-science-question-paper-quarterly-exam-2026/" target="_blank">18 December Class 9th Science Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/17-december-class-9th-sanskrit-question-paper-quarterly-exam-2026/" target="_blank">17 December Class 9th Sanskrit Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/17-december-class-9th-hindi-question-paper-quarterly-exam-2026/" target="_blank">17 December Class 9th Hindi Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/bihar-board-class-9th-december-quarterly-exam-routine-2026/" target="_blank">Bihar Board Class 9th December Quarterly Exam Routine 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/bihar-board-class-10th-12th-annual-exam-routine-2027-download/" target="_blank">Bihar Board Class 10th 12th Annual Exam Routine 2027 Download</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/class-10th-science-vvi-subjective-question-2027/" target="_blank">Class 10th Science Vvi Subjective Question 2027</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/23-september-class-9th-math-question-paper-half-yearly-exam-2026/" target="_blank">23 September Class 9th Math Question Paper Half Yearly Exam 2026</a></li>
+        </ul>
+        <div class="flex justify-end px-1 pb-1"><a class="rounded-sm bg-destructive px-6 py-2 text-sm text-foreground" href="http://rkexpertstudy.com/category/class-10th/">View more...</a></div>
+      </div>
+      <div class="mt-8 overflow-hidden rounded-sm border border-border text-base">
+        <div class="border-b border-border bg-muted px-5 py-2 font-medium">Discover more</div>
+        <div class="divide-y divide-border">
+          <div class="flex items-center justify-between px-5 py-4">Live test series<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Educational courses online<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Science study guides<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Social Science resources<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Mathematics tutoring<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Prep for Tests<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Find Study Aids<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Find Schools<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col">
+      <div class="border border-primary">
+        <h2 class="bg-primary px-2 py-0.5 text-center text-2xl font-bold leading-8 text-primary-foreground">Class 12th</h2>
+        <ul class="list-disc space-y-1.5 px-7 py-4 text-base font-semibold leading-8 marker:text-muted-foreground">
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/bihar-board-class-10th-12th-annual-exam-routine-2027-download/" target="_blank">Bihar Board Class 10th 12th Annual Exam Routine 2027 Download</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/27-november-class-12th-home-science-question-paper-sent-up-exam-2026/" target="_blank">27 November Class 12th Home Science Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/27-november-class-12th-history-question-paper-sent-up-exam-2026/" target="_blank">27 November Class 12th History Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/23-november-class-12th-hindi-question-paper-sent-up-exam-2026/" target="_blank">23 November Class 12th Hindi Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/21-november-class-12th-english-question-paper-sent-up-exam-2026/" target="_blank">21 November Class 12th English Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/20-november-class-12th-biology-question-paper-sent-up-exam-2026/" target="_blank">20 November Class 12th Biology Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/20-november-class-12th-math-question-paper-sent-up-exam-2026/" target="_blank">20 November Class 12th Math Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/20-november-class-12th-geography-question-paper-sent-up-exam-2026/" target="_blank">20 November Class 12th Geography Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/19-november-class-12th-chemistry-question-paper-sent-up-exam-2026/" target="_blank">19 November Class 12th Chemistry Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/19-november-class-12th-physics-question-paper-sent-up-exam-2026/" target="_blank">19 November Class 12th Physics Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/bihar-board-class-10th-12th-sent-up-exam-routine-2026-download/" target="_blank">Bihar Board Class 10th 12th Sent Up Exam Routine 2026 Download</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/21-september-class-12th-hindi-question-paper-half-yearly-exam-2026/" target="_blank">21 September Class 12th Hindi Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/21-september-class-12th-english-question-paper-half-yearly-exam-2026/" target="_blank">21 September Class 12th English Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/19-september-class-12th-biology-question-paper-half-yearly-exam-2026/" target="_blank">19 September Class 12th Biology Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/18-september-class-12th-physics-question-paper-half-yearly-exam-2026/" target="_blank">18 September Class 12th Physics Question Paper Half Yearly Exam 2026</a></li>
+        </ul>
+        <div class="flex justify-end px-1 pb-1"><a class="rounded-sm bg-destructive px-6 py-2 text-sm text-foreground" href="http://rkexpertstudy.com/category/class-12th/">View More..</a></div>
+      </div>
+      <div class="mt-8 overflow-hidden rounded-sm border border-border text-base">
+        <div class="border-b border-border bg-muted px-5 py-2 font-medium">Discover more</div>
+        <div class="divide-y divide-border">
+          <div class="flex items-center justify-between px-5 py-4">Class 10th<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Class 9th<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Class 12th<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Class 11th<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">LIVE TEST<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Answer Key<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Try Science Kits<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Science<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col">
+      <div class="border border-foreground">
+        <h2 class="bg-destructive px-2 py-0.5 text-center text-2xl font-bold leading-8 text-primary-foreground">Class 11th</h2>
+        <ul class="list-disc space-y-1.5 px-7 py-4 text-base font-semibold leading-8 marker:text-muted-foreground">
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/17-december-class-11th-english-question-paper-half-yearly-exam-2026/" target="_blank">17 December Class 11th English Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/17-december-class-11th-hindi-question-paper-half-yearly-exam-2026/" target="_blank">17 December Class 11th Hindi Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/16-december-class-11th-geography-question-paper-half-yearly-exam-2026/" target="_blank">16 December Class 11th Geography Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/16-december-class-11th-biology-question-paper-half-yearly-exam-2026/" target="_blank">16 December Class 11th Biology Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/16-december-class-11th-math-question-paper-half-yearly-exam-2026/" target="_blank">16 December Class 11th Math Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/bihar-board-class-10th-12th-annual-exam-routine-2027-download/" target="_blank">Bihar Board Class 10th 12th Annual Exam Routine 2027 Download</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/20-november-class-12th-biology-question-paper-sent-up-exam-2026/" target="_blank">20 November Class 12th Biology Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/20-november-class-12th-math-question-paper-sent-up-exam-2026/" target="_blank">20 November Class 12th Math Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/20-november-class-12th-geography-question-paper-sent-up-exam-2026/" target="_blank">20 November Class 12th Geography Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/19-november-class-12th-chemistry-question-paper-sent-up-exam-2026/" target="_blank">19 November Class 12th Chemistry Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/19-november-class-12th-physics-question-paper-sent-up-exam-2026/" target="_blank">19 November Class 12th Physics Question Paper Sent Up Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/bihar-board-class-10th-12th-sent-up-exam-routine-2026-download/" target="_blank">Bihar Board Class 10th 12th Sent Up Exam Routine 2026 Download</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/21-september-class-11th-english-question-paper-quarterly-exam-2026/" target="_blank">21 September Class 11th English Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/21-september-class-11th-hindi-question-paper-quarterly-exam-2026/" target="_blank">21 September Class 11th Hindi Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/19-september-class-11th-biology-question-paper-quarterly-exam-2026/" target="_blank">19 September Class 11th Biology Question Paper Quarterly Exam 2026</a></li>
+        </ul>
+        <div class="flex justify-end px-1 pb-1"><a class="rounded-sm bg-destructive px-6 py-2 text-sm text-foreground" href="http://rkexpertstudy.com/category/class-12th/">View More..</a></div>
+      </div>
+      <div class="mt-8 overflow-hidden rounded-sm border border-border text-base">
+        <div class="border-b border-border bg-muted px-5 py-2 font-medium">Discover more</div>
+        <div class="divide-y divide-border">
+          <div class="flex items-center justify-between px-5 py-4">Math<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Learn Math<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Buy Maps<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Geography<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Physics tutorials<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Geography lessons<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Class 10th Social Science<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+          <div class="flex items-center justify-between px-5 py-4">Class 10th materials<iconify-icon icon="lucide:chevron-right" class="text-muted-foreground"></iconify-icon></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="bg-background text-foreground h-[611px] py-2.5">
+  <div class="mx-auto flex max-w-[1140px] gap-5 px-2.5">
+    <div class="w-1/2 border border-destructive">
+      <h2 class="flex h-[37px] items-center justify-center bg-destructive text-[28px] font-bold leading-none text-foreground">LIVE TEST</h2>
+      <div class="px-2 py-5 text-[18px] font-bold leading-[30px]">
+        <p><a href=""></a></p>
+        <ul class="list-disc space-y-0 pl-[18px]">
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/23-september-class-10th-math-question-paper-half-yearly-exam-2026/" target="_blank">23 September Class 10th Math Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/23-september-class-10th-english-question-paper-half-yearly-exam-2026/" target="_blank">23 September Class 10th English Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/21-september-class-10th-sanskrit-question-paper-half-yearly-exam-2026/" target="_blank">21 September Class 10th Sanskrit Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/22-september-class-10th-social-science-question-paper-half-yearly-exam-2026/" target="_blank">22 September Class 10th Social Science Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/22-september-class-10th-science-question-paper-half-yearly-exam-2026/" target="_blank">22 September Class 10th Science Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/21-september-class-10th-hindi-question-paper-half-yearly-exam-2026/" target="_blank">21 September Class 10th Hindi Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/class-10th-science-vvi-subjective-question-2027-pdf-download/" target="_blank">Class 10th Science Vvi Subjective Question 2027 PDF Download</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/class-10th-hindi-live-test-board-exam-2027/" target="_blank">Class 10th Hindi Live Test Board Exam 2027</a></li>
+        </ul>
+        <p></p>
+      </div>
+    </div>
+    <div class="w-1/2 border border-primary">
+      <h2 class="flex h-[37px] items-center justify-center bg-primary text-[28px] font-bold leading-none text-primary-foreground">Answer Key</h2>
+      <div class="px-2 py-5 text-[18px] font-bold leading-[30px]">
+        <p><a href=""></a></p>
+        <ul class="list-disc space-y-0 pl-[18px]">
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/19-december-class-9th-english-question-paper-quarterly-exam-2026/" target="_blank">19 December Class 9th English Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/19-december-class-9th-math-question-paper-quarterly-exam-2026/" target="_blank">19 December Class 9th Math Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/17-december-class-11th-english-question-paper-half-yearly-exam-2026/" target="_blank">17 December Class 11th English Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/18-december-class-9th-social-science-question-paper-quarterly-exam-2026/" target="_blank">18 December Class 9th Social Science Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/17-december-class-11th-hindi-question-paper-half-yearly-exam-2026/" target="_blank">17 December Class 11th Hindi Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/18-december-class-9th-science-question-paper-quarterly-exam-2026/" target="_blank">18 December Class 9th Science Question Paper Quarterly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/16-december-class-11th-geography-question-paper-half-yearly-exam-2026/" target="_blank">16 December Class 11th Geography Question Paper Half Yearly Exam 2026</a></li>
+          <li><a class="text-foreground underline" href="https://rkexpertstudy.com/17-december-class-9th-sanskrit-question-paper-quarterly-exam-2026/" target="_blank">17 December Class 9th Sanskrit Question Paper Quarterly Exam 2026</a></li>
+        </ul>
+        <p></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="mx-auto h-[588px] w-full max-w-[1140px] bg-background px-[10px] py-[10px] text-foreground">
+  <div class="flex h-full gap-5">
+    <div class="h-[526px] w-1/2 border-[3px] border-primary">
+      <h2 class="flex h-[41px] items-center justify-center bg-primary text-[28px] font-bold leading-none text-primary-foreground">Exam News</h2>
+      <div class="text-[18px] font-semibold leading-[30px] text-primary">
+        <p class="h-0"><a href=""></a></p>
+        <ul class="mt-4 list-disc pl-7">
+          <li><a href="https://rkexpertstudy.com/bihar-board-class-9th-december-quarterly-exam-routine-2026/" target="_blank" class="underline text-foreground">Bihar Board Class 9th December Quarterly Exam Routine 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/bihar-board-class-10th-12th-annual-exam-routine-2027-download/" target="_blank" class="underline text-foreground">Bihar Board Class 10th 12th Annual Exam Routine 2027 Download</a></li>
+          <li><a href="https://rkexpertstudy.com/27-november-class-12th-home-science-question-paper-sent-up-exam-2026/" target="_blank" class="underline text-foreground">27 November Class 12th Home Science Question Paper Sent Up Exam 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/27-november-class-12th-history-question-paper-sent-up-exam-2026/" target="_blank" class="underline text-foreground">27 November Class 12th History Question Paper Sent Up Exam 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/26-november-class-10th-math-question-paper-sent-up-exam-2026/" target="_blank" class="underline text-foreground">26 November Class 10th Math Question Paper Sent Up Exam 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/23-november-class-10th-sanskrit-question-paper-sent-up-exam-2026/" target="_blank" class="underline text-foreground">23 November Class 10th Sanskrit Question Paper Sent Up Exam 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/25-november-class-10th-social-science-question-paper-sent-up-exam-2026/" target="_blank" class="underline text-foreground">25 November Class 10th Social Science Question Paper Sent Up Exam 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/25-november-class-10th-science-question-paper-sent-up-exam-2026/" target="_blank" class="underline text-foreground">25 November Class 10th Science Question Paper Sent Up Exam 2026</a></li>
+        </ul>
+        <p></p>
+      </div>
+    </div>
+
+    <div class="h-[548px] w-1/2 border-[3px] border-destructive">
+      <h2 class="flex h-[41px] items-center justify-center bg-destructive text-[28px] font-bold leading-none text-foreground">Latest Update</h2>
+      <div class="text-[18px] font-semibold leading-[30px] text-primary">
+        <p class="h-0"><a href=""></a></p>
+        <ul class="mt-7 list-disc pl-7">
+          <li><a href="https://rkexpertstudy.com/17-december-class-11th-english-question-paper-half-yearly-exam-2026/" target="_blank" class="underline text-foreground">17 December Class 11th English Question Paper Half Yearly Exam 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/17-december-class-11th-hindi-question-paper-half-yearly-exam-2026/" target="_blank" class="underline text-foreground">17 December Class 11th Hindi Question Paper Half Yearly Exam 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/16-december-class-11th-geography-question-paper-half-yearly-exam-2026/" target="_blank" class="underline text-foreground">16 December Class 11th Geography Question Paper Half Yearly Exam 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/16-december-class-11th-biology-question-paper-half-yearly-exam-2026/" target="_blank" class="underline text-foreground">16 December Class 11th Biology Question Paper Half Yearly Exam 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/16-december-class-11th-math-question-paper-half-yearly-exam-2026/" target="_blank" class="underline text-foreground">16 December Class 11th Math Question Paper Half Yearly Exam 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/bihar-board-class-9th-december-quarterly-exam-routine-2026/" target="_blank" class="underline text-foreground">Bihar Board Class 9th December Quarterly Exam Routine 2026</a></li>
+          <li><a href="https://rkexpertstudy.com/bihar-board-class-10th-12th-annual-exam-routine-2027-download/" target="_blank" class="underline text-foreground">Bihar Board Class 10th 12th Annual Exam Routine 2027 Download</a></li>
+          <li><a href="https://rkexpertstudy.com/27-november-class-12th-home-science-question-paper-sent-up-exam-2026/" target="_blank" class="underline text-foreground">27 November Class 12th Home Science Question Paper Sent Up Exam 2026</a></li>
+        </ul>
+        <p></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="bg-background text-foreground py-2.5">
+  <div class="mx-auto flex max-w-[1140px] gap-5 px-2.5">
+    <div class="flex w-1/2 flex-col self-start border-[3px] border-primary bg-card">
+      <h2 class="bg-primary py-0.5 text-center text-[28px] font-bold leading-8 text-primary-foreground">Admit Card</h2>
+      <ul class="mt-6 list-disc space-y-0 pb-7 pl-7 pr-2 text-[18px] font-bold leading-[30px] text-primary marker:text-muted-foreground">
+        <li><a href="https://rkexpertstudy.com/bihar-board-class-9th-december-quarterly-exam-routine-2026/" target="_blank" class="underline text-card-foreground">Bihar Board Class 9th December Quarterly Exam Routine 2026</a></li>
+        <li><a href="https://rkexpertstudy.com/bihar-board-class-10th-12th-annual-exam-routine-2027-download/" target="_blank" class="underline text-card-foreground">Bihar Board Class 10th 12th Annual Exam Routine 2027 Download</a></li>
+        <li><a href="https://rkexpertstudy.com/bihar-board-class-10th-12th-sent-up-exam-routine-2026-download/" target="_blank" class="underline text-card-foreground">Bihar Board Class 10th 12th Sent Up Exam Routine 2026 Download</a></li>
+        <li><a href="https://rkexpertstudy.com/bihar-board-class-11th-quarterly-exam-all-subject-question-paper-2026/" target="_blank" class="underline text-card-foreground">Bihar Board Class 11th Quarterly Exam All Subject Question Paper 2026</a></li>
+        <li><a href="https://rkexpertstudy.com/bihar-board-class-9th-10th-11th-12-half-yearly-exam-2026-exam-routine/" target="_blank" class="underline text-card-foreground">Bihar Board Class 9th 10th 11th 12 Half Yearly Exam 2026 Exam Routine</a></li>
+        <li><a href="https://rkexpertstudy.com/class-10th-science-vvi-subjective-question-answer-2027/" target="_blank" class="underline text-card-foreground">Class 10th Science Vvi Subjective Question Answer 2027</a></li>
+        <li><a href="https://rkexpertstudy.com/3-july-class-9th-math-question-paper-quarterly-exam-2026/" target="_blank" class="underline text-card-foreground">3 July Class 9th Math Question Paper Quarterly Exam 2026</a></li>
+        <li><a href="https://rkexpertstudy.com/1-july-class-10th-hindi-question-paper-quarterly-exam-2026/" target="_blank" class="underline text-card-foreground">1 July Class 10th Hindi Question Paper Quarterly Exam 2026</a></li>
+      </ul>
+    </div>
+
+    <div class="flex w-1/2 flex-col self-start border-[3px] border-destructive bg-card">
+      <h2 class="bg-destructive py-0.5 text-center text-[28px] font-bold leading-8 text-destructive-foreground">Result</h2>
+      <ul class="mt-6 list-disc space-y-0 pb-7 pl-7 pr-2 text-[18px] font-bold leading-[30px] text-primary marker:text-muted-foreground">
+        <li><a href="https://rkexpertstudy.com/bihar-board-class-10th-12th-annual-exam-routine-2027-download/" target="_blank" class="underline text-card-foreground">Bihar Board Class 10th 12th Annual Exam Routine 2027 Download</a></li>
+        <li><a href="https://rkexpertstudy.com/class-10th-science-vvi-subjective-question-2027-pdf-download/" target="_blank" class="underline text-card-foreground">Class 10th Science Vvi Subjective Question 2027 PDF Download</a></li>
+        <li><a href="https://rkexpertstudy.com/bihar-board-class-9th-10th-12th-quarterly-exam-routine-2026/" target="_blank" class="underline text-card-foreground">Bihar Board Class 9th 10th 12th Quarterly Exam Routine 2026</a></li>
+        <li><a href="https://rkexpertstudy.com/class-10th-hindi-live-test-board-exam-2027/" target="_blank" class="underline text-card-foreground">Class 10th Hindi Live Test Board Exam 2027</a></li>
+        <li><a href="https://rkexpertstudy.com/bihar-board-10th-result-2026/" target="_blank" class="underline text-card-foreground">Bihar Board 10th Result 2026</a></li>
+        <li><a href="https://rkexpertstudy.com/bihar-board-12th-result-2026/" target="_blank" class="underline text-card-foreground">Bihar Board 12th Result 2026</a></li>
+        <li><a href="https://rkexpertstudy.com/class-9th-11th-december-exam-2025/" target="_blank" class="underline text-card-foreground">Class 9th 11th December Exam 2025</a></li>
+        <li><a href="https://rkexpertstudy.com/bihar-board-12th-official-model-paper-2026-%e0%a4%9c%e0%a4%be%e0%a4%b0%e0%a5%80-download-copy/" target="_blank" class="underline text-card-foreground">Bihar Board 12th Official Model Paper 2026 जारी Download</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+<section class="h-[238px] w-full bg-card pb-[5px] text-foreground">
+  <div class="flex h-full flex-col border border-border text-left">
+    <div class="flex h-12 shrink-0 items-center bg-muted px-5">
+      <span role="heading" aria-label="These are topics related to the article that might interest you" class="text-lg font-semibold">Discover more</span>
+    </div>
+    <div class="flex h-[60px] shrink-0 items-center justify-between border-t border-border px-5" role="link" aria-label="Class 12th materials" data-google-vignette="false" data-google-interstitial="false">
+      <span class="text-lg">Class 12th materials</span>
+      <span class="flex items-center justify-center text-muted-foreground">
+        <iconify-icon icon="lucide:chevron-right" width="22" height="22"></iconify-icon>
+      </span>
+    </div>
+    <div class="flex h-[60px] shrink-0 items-center justify-between border-t border-border px-5" role="link" aria-label="Exam news updates" data-google-vignette="false" data-google-interstitial="false">
+      <span class="text-lg">Exam news updates</span>
+      <span class="flex items-center justify-center text-muted-foreground">
+        <iconify-icon icon="lucide:chevron-right" width="22" height="22"></iconify-icon>
+      </span>
+    </div>
+    <div class="flex h-[60px] shrink-0 items-center justify-between border-y border-border px-5" role="link" aria-label="Previous year papers" data-google-vignette="false" data-google-interstitial="false">
+      <span class="text-lg">Previous year papers</span>
+      <span class="flex items-center justify-center text-muted-foreground">
+        <iconify-icon icon="lucide:chevron-right" width="22" height="22"></iconify-icon>
+      </span>
+    </div>
+    <div></div>
+  </div>
+</section>
+<footer id="colophon" class="h-60 bg-background text-foreground">
+  <div class="flex h-30 items-center justify-center bg-primary text-primary-foreground">
+    <div class="w-full max-w-6xl px-6">
+      <nav aria-label="Site Navigation: Primary (2)" class="flex justify-center">
+        <ul class="flex items-center gap-5 text-base">
+          <li><a href="https://rkexpertstudy.com/contact-us/" class="menu-link">Contact us</a></li>
+          <li><a href="https://rkexpertstudy.com/disclaimer-and-privacy-policy/" class="menu-link">Disclaimer and privacy policy</a></li>
+          <li><a href="https://rkexpertstudy.com/terms-and-conditions/" class="menu-link">Terms and conditions</a></li>
+          <li><a href="https://rkexpertstudy.com/about-as/" class="menu-link">About us</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+  <div class="flex h-30 items-start justify-center border-t border-border bg-foreground pt-6 text-primary-foreground">
+    <div class="w-full max-w-6xl px-6 text-center text-lg">
+      <p>Copyright © 2026 RK EXPERT STUDY | Powered by [RK EXPERT STUDY]</p>
+    </div>
+  </div>
+</footer>
+</div>
+</body></html>
